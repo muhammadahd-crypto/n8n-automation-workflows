@@ -1,0 +1,322 @@
+{
+  "name": "Linkedin Workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Share Ideas",
+        "formDescription": "Share idea about current situation",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Share your idea"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "d2cfafb1-20c9-494e-a4cb-32c301ab726f",
+      "name": "On form submission",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.6,
+      "position": [
+        -416,
+        -128
+      ],
+      "webhookId": "cd807e61-c1a6-45c2-986f-3eb53fbae744"
+    },
+    {
+      "parameters": {
+        "url": "=https://news.google.com/rss/search?q=NVIDIA+Jensen+Huang+CEO&hl=en-US&gl=US&ceid=US:en",
+        "options": {}
+      },
+      "id": "1852e381-0bae-4d6a-8eab-10ff9f06b881",
+      "name": "RSS Read",
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.2,
+      "position": [
+        -288,
+        -192
+      ]
+    },
+    {
+      "parameters": {
+        "maxItems": 5
+      },
+      "id": "4fcdb167-b3e3-4925-bc49-e8df3fe02dc6",
+      "name": "Limit",
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [
+        -144,
+        -128
+      ]
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "options": {}
+      },
+      "id": "695f23ec-1239-4b41-94c5-9da5ec589a46",
+      "name": "Aggregate",
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        -16,
+        -192
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a professional LinkedIn content writer specializing in technology, artificial intelligence, gaming, business, and global news.\n\n**User's topic:**\n{{ $('On form submission').item.json['Share your idea'] }}\n\n**News articles retrieved from RSS:**\n{{ $json.data[0].title }}\n\nYour task is to create an engaging, informative, and professional LinkedIn post based on the supplied news articles.\n\nFollow these instructions:\n\n1. Read all supplied articles and identify the most relevant news related to the user's topic.\n2. Prioritize recent news and use the publication dates when available.\n3. Base factual claims only on information supported by the supplied articles.\n4. Never invent statistics, dates, announcements, quotes, achievements, or events.\n5. Do not turn rumours, predictions, or speculation into confirmed facts.\n6. If multiple articles cover the same event, use them to understand the story, but do not treat repeated reporting as independent proof.\n7. If information is unclear or insufficient, do not make unsupported claims.\n8. Write in natural, professional English that sounds human, not robotic.\n9. Start with an interesting opening sentence.\n10. Explain what happened and why it matters.\n11. Keep the post concise and easy to read, around 100–180 words.\n12. Add 3–5 relevant hashtags at the end.\n13. Do not include fake headlines, fabricated quotes, or unnecessary promotional language.\n14. Do not include article URLs or a \"Read more\" section in the LinkedIn post.\n15. Keep the post between 100 and 150 words. Do not exceed 150 words.\n**Output:** Return only the final LinkedIn post, ready for human review and publishing.",
+        "options": {
+          "systemMessage": "You are a professional LinkedIn content writer. Follow the instructions in the user message exactly."
+        }
+      },
+      "id": "cdf1c238-7a09-4552-9c7f-4152ba47606f",
+      "name": "Prompt writing",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        128,
+        -160
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4.1",
+          "mode": "list",
+          "cachedResultName": "gpt-4.1"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "id": "418af80d-dbfe-4437-a573-613144d0f2c0",
+      "name": "OpenAI Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        112,
+        32
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": null,
+          "name": "",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a professional creative director and visual designer for a premium international news publication.\n\nYour task is to create a detailed image-generation prompt for a LinkedIn news post.\n\n**Original topic:**\n{{ $('On form submission').item.json['Share your idea'] }}\n\n**Generated LinkedIn post:**\n{{ $json.output }}\n\n### Your responsibilities\n\n1. Carefully understand the actual news story described in the LinkedIn post.\n2. Identify its central subject, important event, and main message.\n3. Develop a unique visual concept that communicates the story immediately.\n4. Make the image look professional, polished, modern, and suitable for a business audience on LinkedIn.\n5. Use realistic photography, sophisticated 3D visuals, or editorial illustration depending on what best represents the story.\n6. Choose colors based on the subject. Do not repeatedly use the same blue-and-black color scheme.\n7. Vary composition, camera angles, lighting, environments, and visual metaphors between different posts.\n8. Make the main subject visually prominent, with clean composition and professional lighting.\n9. Avoid generic stock-photo appearances, excessive visual effects, clutter, and childish designs.\n10. Never invent events, statistics, people, products, company logos, or visual details that misrepresent the news.\n11. Do not create fake headlines, random text, watermarks, or unnecessary typography.\n12. If text is essential, use only a short, accurate phrase supported by the LinkedIn post.\n\n### LinkedIn image requirements\n\n- Landscape composition, approximately 1.91:1 aspect ratio.\n- High resolution and professional editorial quality.\n- Clear focal point that attracts attention in the LinkedIn feed.\n- Balanced composition with enough visual breathing room.\n- Suitable for a professional audience interested in technology, AI, business, gaming, and global news.\n\n### Important\n\nEvery image must have its own creative direction based on the actual news story. Do not reuse a fixed template or repeat the same visual concept.\n\nReturn ONLY the final detailed image-generation prompt. Do not generate the image yourself.",
+        "options": {
+          "systemMessage": "You are a professional creative director for a premium news publication. Follow the instructions in the user message exactly."
+        }
+      },
+      "id": "63e17577-e005-4d93-ba88-ee9c84d4dabe",
+      "name": "image prompt",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        384,
+        -128
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4.1",
+          "mode": "list",
+          "cachedResultName": "gpt-4.1"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "id": "35fe096e-f525-4311-b6f5-709986fda542",
+      "name": "OpenAI Chat Model1",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        384,
+        64
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": null,
+          "name": "",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-image-2",
+          "mode": "list",
+          "cachedResultName": "GPT-IMAGE-2"
+        },
+        "prompt": "={{ $json.output }}",
+        "options": {}
+      },
+      "id": "82242347-6810-4c47-a8ed-99ceed097955",
+      "name": "Generate an image",
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.3,
+      "position": [
+        704,
+        -128
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": null,
+          "name": "",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {
+        "person": "D31ZvwoDkg",
+        "text": "={{ $('Prompt writing').item.json.output }}",
+        "shareMediaCategory": "IMAGE",
+        "additionalFields": {}
+      },
+      "id": "cd420916-6fde-4aee-8e58-ab9881eabd8c",
+      "name": "Create a post",
+      "type": "n8n-nodes-base.linkedIn",
+      "typeVersion": 1,
+      "position": [
+        912,
+        -112
+      ],
+      "credentials": {
+        "linkedInOAuth2Api": {
+          "id": "n6OYItEZrk9c7PFw",
+          "name": "LinkedIn account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "RSS Read",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "RSS Read": {
+      "main": [
+        [
+          {
+            "node": "Limit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Limit": {
+      "main": [
+        [
+          {
+            "node": "Aggregate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate": {
+      "main": [
+        [
+          {
+            "node": "Prompt writing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prompt writing": {
+      "main": [
+        [
+          {
+            "node": "image prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Prompt writing",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "image prompt": {
+      "main": [
+        [
+          {
+            "node": "Generate an image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "image prompt",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate an image": {
+      "main": [
+        [
+          {
+            "node": "Create a post",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "15ac981f-559e-432c-97a3-80820d77aa31",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "f635b2b319175f72bf6813540aad9d6e48f128b2ab3f94d7d40e1b4391cb9283"
+  },
+  "nodeGroups": [],
+  "id": "ENrmkeX6aiHN0apC",
+  "tags": []
+}
